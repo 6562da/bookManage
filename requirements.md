@@ -4,26 +4,36 @@
 
 ### 1.1 系统简介
 本系统是一个采用 C/S 架构（Client/Server）的图书借阅管理系统，旨在通过数字化手段管理图书馆的图书信息、用户信息及借阅流程。前端使用 Java Swing 开发，后端逻辑集成在客户端或通过本地服务处理，后端使用Java开发，数据库采用 MySQL 
-1.实现图书信息的全面数字化管理，包括图书的录入、修改、删除、查询等操作。
-2.提供便捷的在线借阅、续借、归还等功能，提升读者借阅体验。
-3.强化数据安全，确保图书信息和借阅记录的安全性和完整性。
-4.线程池实现高并发
-5.提供统计分析功能，为图书馆管理员提供决策支持，优化图书资源配置
-6.换成连接池
+1.实现图书信息的全面数字化管理，包括图书的录入、修改、删除、查询等操作。完成
+2.提供便捷的在线借阅、续借、归还等功能，提升读者借阅体验。完成
+3.线程池实现高并发.
+4.强化数据安全，确保图书信息和借阅记录的安全性和完整性。给线程池加锁
+5.提供统计分析功能，为图书馆管理员提供决策支持，优化图书资源配置。怎么做
+6.换成连接池。高级功能
+7.优化前端
 
 目前项目结构：
 d:\Program Files\bookManage\
 ├── src\com\bookmanage\
 │   ├── util\
 │   │   ├── DBUtil.java          # 数据库连接工具
-│   │   └── MD5Util.java         # MD5加密工具
+│   │   ├── MD5Util.java         # MD5加密工具
+│   │   └── Theme.java           # 主题样式工具类
 │   ├── model\
-│   │   └── UserInfo.java        # 用户实体类
+│   │   ├── UserInfo.java        # 用户实体类
+│   │   └── Book.java            # 图书实体类
 │   ├── dao\
-│   │   └── UserDao.java         # 用户数据访问层
+│   │   ├── UserDao.java         # 用户数据访问层
+│   │   └── BookDao.java         # 图书数据访问层
 │   ├── view\
 │   │   ├── LoginFrame.java      # 登录界面
-│   │   └── RegisterFrame.java   # 注册界面
+│   │   ├── RegisterFrame.java   # 注册界面
+│   │   ├── AdminMainFrame.java  # 管理员主界面
+│   │   ├── UserMainFrame.java   # 用户主界面
+│   │   ├── BookListPanel.java   # 图书列表面板
+│   │   ├── BookEditDialog.java  # 图书编辑对话框
+│   │   ├── UserListPanel.java   # 用户列表面板
+│   │   └── UserEditDialog.java  # 用户编辑对话框
 │   └── Main.java                # 程序入口
 ├── lib\
 │   └── mysql-connector-java-5.1.49.jar  # MySQL驱动
