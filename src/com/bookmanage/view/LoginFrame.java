@@ -145,8 +145,17 @@ public class LoginFrame extends JFrame {
 
         if (user != null) {
             JOptionPane.showMessageDialog(this, "登录成功！欢迎 " + user.getNickname(), "成功", JOptionPane.INFORMATION_MESSAGE);
-            // TODO: 根据角色跳转到对应的主界面
-            // 暂时只显示成功消息
+
+            // 根据角色跳转到对应的主界面
+            this.dispose(); // 关闭登录窗口
+
+            if ("管理员".equals(user.getRole())) {
+                AdminMainFrame adminFrame = new AdminMainFrame(user);
+                adminFrame.setVisible(true);
+            } else {
+                UserMainFrame userFrame = new UserMainFrame(user);
+                userFrame.setVisible(true);
+            }
         } else {
             JOptionPane.showMessageDialog(this, "用户名或密码错误", "错误", JOptionPane.ERROR_MESSAGE);
         }

@@ -8,6 +8,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 用户数据访问层
@@ -113,5 +115,176 @@ public class UserDao {
         }
 
         return false;
+    }
+
+    /**
+     * 查询所有用户
+     */
+    public List<UserInfo> findAll() {
+        List<UserInfo> users = new ArrayList<>();
+        Connection conn = null;
+        PreparedStatement pstmt = null;
+        ResultSet rs = null;
+
+        try {
+            conn = DBUtil.getConnection();
+            String sql = "SELECT * FROM userinfo ORDER BY id DESC";
+            pstmt = conn.prepareStatement(sql);
+            rs = pstmt.executeQuery();
+
+            while (rs.next()) {
+                users.add(mapResultSetToUser(rs));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            DBUtil.close(conn, pstmt, rs);
+        }
+
+        return users;
+    }
+
+    /**
+     * 按关键字搜索用户（用户名或昵称）
+     */
+    public List<UserInfo> search(String keyword) {
+        List<UserInfo> users = new ArrayList<>();
+        Connection conn = null;
+        PreparedStatement pstmt = null;
+        ResultSet rs = null;
+
+        try {
+            conn = DBUtil.getConnection();
+            String sql = "SELECT * FROM userinfo WHERE username LIKE ? OR nickname LIKE ? ORDER BY id DESC";
+            pstmt = conn.prepareStatement(sql);
+            String pattern = "%" + keyword + "%";
+            pstmt.setString(1, pattern);
+            pstmt.setString(2, pattern);
+            rs = pstmt.executeQuery();
+
+            while (rs.next()) {
+                users.add(mapResultSetToUser(rs));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            DBUtil.close(conn, pstmt, rs);
+        }
+
+        return users;
+    }
+
+    /**
+     * 更新用户信息（不更新密码）
+     */
+    public boolean update(UserInfo user) {
+        Connection conn = null;
+        PreparedStatement pstmt = null;
+
+        try {
+            conn = DBUtil.getConnection();
+            String sql = "UPDATE userinfo SET nickname=?, role=?, introduce=? WHERE id=?";
+            pstmt = conn.prepareStatement(sql);
+            pstmt.setString(1, user.getNickname());
+            pstmt.setString(2, user.getRole());
+            pstmt.setString(3, user.getIntroduce());
+            pstmt.setInt(4, user.getId());
+
+            return pstmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        } finally {
+            DBUtil.close(conn, pstmt);
+        }
+    }
+
+    /**
+     * 更新用户信息（包含密码）
+     */
+    public boolean updateWithPassword(UserInfo user, String newPassword) {
+        Connection conn = null;
+        PreparedStatement pstmt = null;
+
+        try {
+            conn = DBUtil.getConnection();
+            String sql = "UPDATE userinfo SET nickname=?, role=?, introduce=?, pwd=? WHERE id=?";
+            pstmt = conn.prepareStatement(sql);
+            pstmt.setString(1, user.getNickname());
+            pstmt.setString(2, user.getRole());
+            pstmt.setString(3, user.getIntroduce());
+            pstmt.setString(4, MD5Util.encrypt(newPassword));
+            pstmt.setInt(5, user.getId());
+
+            return pstmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        } finally {
+            DBUtil.close(conn, pstmt);
+        }
+    }
+
+    /**
+     * 删除用户
+     */
+    public boolean delete(int id) {
+        Connection conn = null;
+        PreparedStatement pstmt = null;
+
+        try {
+            conn = DBUtil.getConnection();
+            String sql = "DELETE FROM userinfo WHERE id=?";
+            pstmt = conn.prepareStatement(sql);
+            pstmt.setInt(1, id);
+
+            return pstmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        } finally {
+            DBUtil.close(conn, pstmt);
+        }
+    }
+
+    /**
+     * 根据ID查询用户
+     */
+    public UserInfo findById(int id) {
+        Connection conn = null;
+        PreparedStatement pstmt = null;
+        ResultSet rs = null;
+
+        try {
+            conn = DBUtil.getConnection();
+            String sql = "SELECT * FROM userinfo WHERE id=?";
+            pstmt = conn.prepareStatement(sql);
+            pstmt.setInt(1, id);
+            rs = pstmt.executeQuery();
+
+            if (rs.next()) {
+                return mapResultSetToUser(rs);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            DBUtil.close(conn, pstmt, rs);
+        }
+
+        return null;
+    }
+
+    /**
+     * 将ResultSet映射为UserInfo对象
+     */
+    private UserInfo mapResultSetToUser(ResultSet rs) throws SQLException {
+        UserInfo user = new UserInfo();
+        user.setId(rs.getInt("id"));
+        user.setUsername(rs.getString("username"));
+        user.setPwd(rs.getString("pwd"));
+        user.setRole(rs.getString("role"));
+        user.setNickname(rs.getString("nickname"));
+        user.setIntroduce(rs.getString("introduce"));
+        return user;
     }
 }
