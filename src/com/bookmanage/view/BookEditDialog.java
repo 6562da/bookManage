@@ -2,11 +2,10 @@ package com.bookmanage.view;
 
 import com.bookmanage.dao.BookDao;
 import com.bookmanage.model.Book;
+import com.bookmanage.util.Theme;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.math.BigDecimal;
 
 /**
@@ -40,13 +39,13 @@ public class BookEditDialog extends JDialog {
     }
 
     private void initUI() {
-        setSize(500, 450);
+        setSize(500, 500);
         setLocationRelativeTo(getOwner());
         setResizable(false);
 
         JPanel mainPanel = new JPanel(new BorderLayout(10, 10));
         mainPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-        mainPanel.setBackground(Color.WHITE);
+        mainPanel.setBackground(Theme.WHITE_COLOR);
 
         // 表单面板
         JPanel formPanel = new JPanel(new GridBagLayout());
@@ -89,10 +88,11 @@ public class BookEditDialog extends JDialog {
 
         // 图书介绍
         addFormRow(formPanel, gbc, 6, labels[6]);
-        commentArea = new JTextArea(3, 25);
+        commentArea = new JTextArea(4, 25);
         commentArea.setLineWrap(true);
         commentArea.setWrapStyleWord(true);
-        commentArea.setFont(new Font("微软雅黑", Font.PLAIN, 13));
+        commentArea.setFont(Theme.NORMAL_FONT);
+        commentArea.setBorder(BorderFactory.createLineBorder(new Color(200, 200, 200)));
         JScrollPane scrollPane = new JScrollPane(commentArea);
         gbc.gridx = 1;
         gbc.gridy = 6;
@@ -106,14 +106,11 @@ public class BookEditDialog extends JDialog {
         buttonPanel.setOpaque(false);
 
         saveBtn = new JButton("💾 保存");
-        saveBtn.setFont(new Font("微软雅黑", Font.PLAIN, 14));
-        saveBtn.setBackground(new Color(46, 139, 87));
-        saveBtn.setForeground(Color.WHITE);
-        saveBtn.setFocusPainted(false);
+        Theme.styleButton(saveBtn, "SUCCESS");
         saveBtn.setPreferredSize(new Dimension(100, 35));
 
         cancelBtn = new JButton("取消");
-        cancelBtn.setFont(new Font("微软雅黑", Font.PLAIN, 14));
+        Theme.styleButton(cancelBtn, "INFO");
         cancelBtn.setPreferredSize(new Dimension(100, 35));
 
         buttonPanel.add(saveBtn);
@@ -123,19 +120,9 @@ public class BookEditDialog extends JDialog {
         add(mainPanel);
 
         // 事件
-        saveBtn.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                save();
-            }
-        });
+        saveBtn.addActionListener(e -> save());
 
-        cancelBtn.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                dispose();
-            }
-        });
+        cancelBtn.addActionListener(e -> dispose());
     }
 
     private void addFormRow(JPanel panel, GridBagConstraints gbc, int row, String labelText) {
@@ -143,7 +130,7 @@ public class BookEditDialog extends JDialog {
         gbc.gridy = row;
         gbc.fill = GridBagConstraints.NONE;
         JLabel label = new JLabel(labelText + ":");
-        label.setFont(new Font("微软雅黑", Font.PLAIN, 13));
+        label.setFont(Theme.NORMAL_FONT);
         panel.add(label, gbc);
     }
 
@@ -151,7 +138,7 @@ public class BookEditDialog extends JDialog {
         gbc.gridx = 1;
         gbc.gridy = row;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        field.setFont(new Font("微软雅黑", Font.PLAIN, 13));
+        Theme.styleTextField(field);
         panel.add(field, gbc);
     }
 

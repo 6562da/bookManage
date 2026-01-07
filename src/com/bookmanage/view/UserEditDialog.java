@@ -2,11 +2,10 @@ package com.bookmanage.view;
 
 import com.bookmanage.dao.UserDao;
 import com.bookmanage.model.UserInfo;
+import com.bookmanage.util.Theme;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 
 /**
  * 用户编辑对话框（新增/修改）
@@ -40,13 +39,13 @@ public class UserEditDialog extends JDialog {
     }
 
     private void initUI() {
-        setSize(450, 400);
+        setSize(450, 420);
         setLocationRelativeTo(getOwner());
         setResizable(false);
 
         JPanel mainPanel = new JPanel(new BorderLayout(10, 10));
         mainPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-        mainPanel.setBackground(Color.WHITE);
+        mainPanel.setBackground(Theme.WHITE_COLOR);
 
         // 表单面板
         JPanel formPanel = new JPanel(new GridBagLayout());
@@ -83,7 +82,8 @@ public class UserEditDialog extends JDialog {
         // 角色
         addFormRow(formPanel, gbc, row, "角色 *");
         roleComboBox = new JComboBox<>(new String[] { "用户", "管理员" });
-        roleComboBox.setFont(new Font("微软雅黑", Font.PLAIN, 13));
+        roleComboBox.setFont(Theme.NORMAL_FONT);
+        roleComboBox.setBackground(Color.WHITE);
         gbc.gridx = 1;
         gbc.gridy = row++;
         gbc.fill = GridBagConstraints.NONE;
@@ -100,7 +100,7 @@ public class UserEditDialog extends JDialog {
             gbc.gridy = row;
             gbc.gridwidth = 2;
             JLabel tipLabel = new JLabel("提示：密码留空则不修改");
-            tipLabel.setFont(new Font("微软雅黑", Font.ITALIC, 11));
+            tipLabel.setFont(new Font("Microsoft YaHei", Font.ITALIC, 11));
             tipLabel.setForeground(Color.GRAY);
             formPanel.add(tipLabel, gbc);
         }
@@ -112,14 +112,11 @@ public class UserEditDialog extends JDialog {
         buttonPanel.setOpaque(false);
 
         saveBtn = new JButton("💾 保存");
-        saveBtn.setFont(new Font("微软雅黑", Font.PLAIN, 14));
-        saveBtn.setBackground(new Color(46, 139, 87));
-        saveBtn.setForeground(Color.WHITE);
-        saveBtn.setFocusPainted(false);
+        Theme.styleButton(saveBtn, "SUCCESS");
         saveBtn.setPreferredSize(new Dimension(100, 35));
 
         cancelBtn = new JButton("取消");
-        cancelBtn.setFont(new Font("微软雅黑", Font.PLAIN, 14));
+        Theme.styleButton(cancelBtn, "INFO");
         cancelBtn.setPreferredSize(new Dimension(100, 35));
 
         buttonPanel.add(saveBtn);
@@ -129,19 +126,9 @@ public class UserEditDialog extends JDialog {
         add(mainPanel);
 
         // 事件
-        saveBtn.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                save();
-            }
-        });
+        saveBtn.addActionListener(e -> save());
 
-        cancelBtn.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                dispose();
-            }
-        });
+        cancelBtn.addActionListener(e -> dispose());
     }
 
     private void addFormRow(JPanel panel, GridBagConstraints gbc, int row, String labelText) {
@@ -150,7 +137,7 @@ public class UserEditDialog extends JDialog {
         gbc.gridwidth = 1;
         gbc.fill = GridBagConstraints.NONE;
         JLabel label = new JLabel(labelText + ":");
-        label.setFont(new Font("微软雅黑", Font.PLAIN, 13));
+        label.setFont(Theme.NORMAL_FONT);
         panel.add(label, gbc);
     }
 
@@ -158,7 +145,7 @@ public class UserEditDialog extends JDialog {
         gbc.gridx = 1;
         gbc.gridy = row;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        field.setFont(new Font("微软雅黑", Font.PLAIN, 13));
+        Theme.styleTextField(field);
         panel.add(field, gbc);
     }
 

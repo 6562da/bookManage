@@ -3,14 +3,9 @@ package com.bookmanage.util;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
-/**
- * MD5加密工具类
- */
+//MD5加密工具类
 public class MD5Util {
 
-    /**
-     * 将字符串加密为32位MD5
-     */
     public static String encrypt(String input) {
         if (input == null || input.isEmpty()) {
             return null;

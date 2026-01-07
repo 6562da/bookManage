@@ -1,11 +1,10 @@
 package com.bookmanage.view;
 
 import com.bookmanage.model.UserInfo;
+import com.bookmanage.util.Theme;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 
 /**
  * 用户主界面
@@ -28,7 +27,7 @@ public class UserMainFrame extends JFrame {
 
         // 主面板
         JPanel mainPanel = new JPanel(new BorderLayout());
-        mainPanel.setBackground(new Color(245, 245, 250));
+        mainPanel.setBackground(Theme.BACKGROUND_COLOR);
 
         // 顶部标题栏
         JPanel headerPanel = createHeaderPanel();
@@ -36,8 +35,8 @@ public class UserMainFrame extends JFrame {
 
         // 标签页面板
         tabbedPane = new JTabbedPane();
-        tabbedPane.setFont(new Font("微软雅黑", Font.PLAIN, 14));
-        tabbedPane.setBackground(Color.WHITE);
+        tabbedPane.setFont(Theme.NORMAL_FONT);
+        tabbedPane.setBackground(Theme.WHITE_COLOR);
 
         // 图书列表面板（用户只能查看）
         BookListPanel bookPanel = new BookListPanel(false); // false = 只读模式
@@ -54,32 +53,26 @@ public class UserMainFrame extends JFrame {
 
     private JPanel createHeaderPanel() {
         JPanel headerPanel = new JPanel(new BorderLayout());
-        headerPanel.setBackground(new Color(70, 130, 180));
+        headerPanel.setBackground(Theme.USER_HEADER_COLOR);
         headerPanel.setPreferredSize(new Dimension(0, 60));
         headerPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
 
         JLabel titleLabel = new JLabel("📖 图书借阅管理系统");
-        titleLabel.setFont(new Font("微软雅黑", Font.BOLD, 22));
-        titleLabel.setForeground(Color.WHITE);
+        titleLabel.setFont(Theme.TITLE_FONT);
+        titleLabel.setForeground(Theme.WHITE_COLOR);
         headerPanel.add(titleLabel, BorderLayout.WEST);
 
         JPanel userPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         userPanel.setOpaque(false);
 
         JLabel userLabel = new JLabel("欢迎您，" + currentUser.getNickname());
-        userLabel.setFont(new Font("微软雅黑", Font.PLAIN, 14));
-        userLabel.setForeground(Color.WHITE);
+        userLabel.setFont(Theme.NORMAL_FONT);
+        userLabel.setForeground(Theme.WHITE_COLOR);
         userPanel.add(userLabel);
 
         JButton logoutBtn = new JButton("退出登录");
-        logoutBtn.setFont(new Font("微软雅黑", Font.PLAIN, 12));
-        logoutBtn.setFocusPainted(false);
-        logoutBtn.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                logout();
-            }
-        });
+        Theme.styleButton(logoutBtn, "DANGER");
+        logoutBtn.addActionListener(e -> logout());
         userPanel.add(logoutBtn);
 
         headerPanel.add(userPanel, BorderLayout.EAST);
@@ -89,7 +82,7 @@ public class UserMainFrame extends JFrame {
 
     private JPanel createProfilePanel() {
         JPanel panel = new JPanel(new GridBagLayout());
-        panel.setBackground(Color.WHITE);
+        panel.setBackground(Theme.WHITE_COLOR);
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(10, 10, 10, 10);
 
@@ -103,13 +96,14 @@ public class UserMainFrame extends JFrame {
             gbc.gridy = i;
             gbc.anchor = GridBagConstraints.EAST;
             JLabel label = new JLabel(labels[i]);
-            label.setFont(new Font("微软雅黑", Font.BOLD, 14));
+            label.setFont(Theme.SUBTITLE_FONT);
+            label.setForeground(Theme.PRIMARY_COLOR);
             panel.add(label, gbc);
 
             gbc.gridx = 1;
             gbc.anchor = GridBagConstraints.WEST;
             JLabel value = new JLabel(values[i] != null ? values[i] : "");
-            value.setFont(new Font("微软雅黑", Font.PLAIN, 14));
+            value.setFont(Theme.NORMAL_FONT);
             panel.add(value, gbc);
         }
 

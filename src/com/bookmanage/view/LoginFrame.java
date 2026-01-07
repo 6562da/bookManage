@@ -2,11 +2,14 @@ package com.bookmanage.view;
 
 import com.bookmanage.dao.UserDao;
 import com.bookmanage.model.UserInfo;
+import com.bookmanage.util.Theme;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 
 /**
  * 登录界面
@@ -28,8 +31,8 @@ public class LoginFrame extends JFrame {
     }
 
     private void initUI() {
-        setTitle("用户登录");
-        setSize(450, 300);
+        setTitle("图书借阅管理系统");
+        setSize(500, 380); // 稍微加大尺寸
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setResizable(false);
@@ -37,87 +40,86 @@ public class LoginFrame extends JFrame {
         // 主面板
         JPanel mainPanel = new JPanel();
         mainPanel.setLayout(null);
-        mainPanel.setBackground(new Color(236, 233, 216));
+        mainPanel.setBackground(Theme.BACKGROUND_COLOR);
+
+        // 标题
+        JLabel titleLabel = new JLabel("欢迎登录", JLabel.CENTER);
+        titleLabel.setFont(Theme.TITLE_FONT);
+        titleLabel.setForeground(Theme.PRIMARY_COLOR);
+        titleLabel.setBounds(0, 30, 500, 40);
+        mainPanel.add(titleLabel);
 
         // 用户名标签和输入框
         JLabel usernameLabel = new JLabel("用户名:");
-        usernameLabel.setFont(new Font("宋体", Font.PLAIN, 14));
-        usernameLabel.setBounds(100, 60, 60, 25);
+        usernameLabel.setFont(Theme.NORMAL_FONT);
+        usernameLabel.setBounds(100, 100, 60, 30);
         mainPanel.add(usernameLabel);
 
         usernameField = new JTextField();
-        usernameField.setBounds(170, 60, 150, 25);
+        usernameField.setBounds(170, 100, 200, 30);
+        Theme.styleTextField(usernameField);
         mainPanel.add(usernameField);
 
         // 密码标签和输入框
         JLabel passwordLabel = new JLabel("密  码:");
-        passwordLabel.setFont(new Font("宋体", Font.PLAIN, 14));
-        passwordLabel.setBounds(100, 110, 60, 25);
+        passwordLabel.setFont(Theme.NORMAL_FONT);
+        passwordLabel.setBounds(100, 150, 60, 30);
         mainPanel.add(passwordLabel);
 
         passwordField = new JPasswordField();
-        passwordField.setBounds(170, 110, 150, 25);
+        passwordField.setBounds(170, 150, 200, 30);
+        Theme.styleTextField(passwordField);
         mainPanel.add(passwordField);
 
         // 按钮面板
-        JPanel buttonPanel = new JPanel();
-        buttonPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 15, 0));
-        buttonPanel.setBackground(new Color(236, 233, 216));
-        buttonPanel.setBounds(80, 170, 280, 40);
+        confirmBtn = new JButton("登录");
+        Theme.styleButton(confirmBtn, "PRIMARY");
+        confirmBtn.setBounds(100, 220, 90, 35);
+        mainPanel.add(confirmBtn);
 
-        confirmBtn = new JButton("确定");
-        confirmBtn.setPreferredSize(new Dimension(70, 28));
+        cancelBtn = new JButton("退出");
+        Theme.styleButton(cancelBtn, "DANGER");
+        cancelBtn.setBounds(310, 220, 90, 35);
+        mainPanel.add(cancelBtn);
 
-        clearBtn = new JButton("清空");
-        clearBtn.setPreferredSize(new Dimension(70, 28));
-
-        cancelBtn = new JButton("放弃");
-        cancelBtn.setPreferredSize(new Dimension(70, 28));
-
-        buttonPanel.add(confirmBtn);
-        buttonPanel.add(clearBtn);
-        buttonPanel.add(cancelBtn);
-        mainPanel.add(buttonPanel);
+        clearBtn = new JButton("重置");
+        Theme.styleButton(clearBtn, "WARNING");
+        clearBtn.setBounds(205, 220, 90, 35);
+        mainPanel.add(clearBtn);
 
         // 注册链接
-        registerBtn = new JButton("没有账号？点击注册");
-        registerBtn.setBounds(145, 215, 150, 25);
+        registerBtn = new JButton("没有账号？立即注册");
+        registerBtn.setBounds(0, 280, 500, 30);
+        registerBtn.setFont(Theme.NORMAL_FONT);
         registerBtn.setBorderPainted(false);
         registerBtn.setContentAreaFilled(false);
-        registerBtn.setForeground(Color.BLUE);
+        registerBtn.setFocusPainted(false);
+        registerBtn.setForeground(Theme.PRIMARY_COLOR);
         registerBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         mainPanel.add(registerBtn);
 
         add(mainPanel);
 
         // 事件监听
-        confirmBtn.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                login();
-            }
-        });
+        confirmBtn.addActionListener(e -> login());
 
-        clearBtn.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                clearFields();
-            }
-        });
+        clearBtn.addActionListener(e -> clearFields());
 
-        cancelBtn.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                System.exit(0);
-            }
-        });
+        cancelBtn.addActionListener(e -> System.exit(0));
 
-        registerBtn.addActionListener(new ActionListener() {
+        registerBtn.addActionListener(e -> openRegisterFrame());
+
+        // Enter键登录
+        KeyAdapter enterKeyAdapter = new KeyAdapter() {
             @Override
-            public void actionPerformed(ActionEvent e) {
-                openRegisterFrame();
+            public void keyPressed(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+                    login();
+                }
             }
-        });
+        };
+        usernameField.addKeyListener(enterKeyAdapter);
+        passwordField.addKeyListener(enterKeyAdapter);
     }
 
     /**
@@ -144,8 +146,6 @@ public class LoginFrame extends JFrame {
         }
 
         if (user != null) {
-            JOptionPane.showMessageDialog(this, "登录成功！欢迎 " + user.getNickname(), "成功", JOptionPane.INFORMATION_MESSAGE);
-
             // 根据角色跳转到对应的主界面
             this.dispose(); // 关闭登录窗口
 

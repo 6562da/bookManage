@@ -2,11 +2,12 @@ package com.bookmanage.view;
 
 import com.bookmanage.dao.UserDao;
 import com.bookmanage.model.UserInfo;
+import com.bookmanage.util.Theme;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 
 /**
  * 注册界面
@@ -34,7 +35,7 @@ public class RegisterFrame extends JFrame {
 
     private void initUI() {
         setTitle("注册用户");
-        setSize(450, 380);
+        setSize(450, 420);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
         setResizable(false);
@@ -42,89 +43,99 @@ public class RegisterFrame extends JFrame {
         // 主面板
         JPanel mainPanel = new JPanel();
         mainPanel.setLayout(null);
-        mainPanel.setBackground(new Color(236, 233, 216));
+        mainPanel.setBackground(Theme.BACKGROUND_COLOR);
 
-        int labelX = 100;
-        int fieldX = 180;
-        int fieldWidth = 150;
-        int fieldHeight = 25;
-        int startY = 40;
-        int gap = 40;
+        int labelX = 60;
+        int fieldX = 140;
+        int fieldWidth = 200;
+        int fieldHeight = 30;
+        int startY = 30;
+        int gap = 45;
 
         // 用户名
         JLabel usernameLabel = new JLabel("用户名:");
-        usernameLabel.setFont(new Font("宋体", Font.PLAIN, 14));
+        usernameLabel.setFont(Theme.NORMAL_FONT);
         usernameLabel.setBounds(labelX, startY, 70, fieldHeight);
         mainPanel.add(usernameLabel);
 
         usernameField = new JTextField();
         usernameField.setBounds(fieldX, startY, fieldWidth, fieldHeight);
+        Theme.styleTextField(usernameField);
         mainPanel.add(usernameField);
 
         // 密码
         JLabel passwordLabel = new JLabel("密    码:");
-        passwordLabel.setFont(new Font("宋体", Font.PLAIN, 14));
+        passwordLabel.setFont(Theme.NORMAL_FONT);
         passwordLabel.setBounds(labelX, startY + gap, 70, fieldHeight);
         mainPanel.add(passwordLabel);
 
         passwordField = new JPasswordField();
         passwordField.setBounds(fieldX, startY + gap, fieldWidth, fieldHeight);
+        Theme.styleTextField(passwordField);
         mainPanel.add(passwordField);
 
         // 确认密码
         JLabel confirmLabel = new JLabel("密码确认:");
-        confirmLabel.setFont(new Font("宋体", Font.PLAIN, 14));
+        confirmLabel.setFont(Theme.NORMAL_FONT);
         confirmLabel.setBounds(labelX, startY + gap * 2, 70, fieldHeight);
         mainPanel.add(confirmLabel);
 
         confirmPasswordField = new JPasswordField();
         confirmPasswordField.setBounds(fieldX, startY + gap * 2, fieldWidth, fieldHeight);
+        Theme.styleTextField(confirmPasswordField);
         mainPanel.add(confirmPasswordField);
 
         // 昵称
         JLabel nicknameLabel = new JLabel("昵    称:");
-        nicknameLabel.setFont(new Font("宋体", Font.PLAIN, 14));
+        nicknameLabel.setFont(Theme.NORMAL_FONT);
         nicknameLabel.setBounds(labelX, startY + gap * 3, 70, fieldHeight);
         mainPanel.add(nicknameLabel);
 
         nicknameField = new JTextField();
         nicknameField.setBounds(fieldX, startY + gap * 3, fieldWidth, fieldHeight);
+        Theme.styleTextField(nicknameField);
         mainPanel.add(nicknameField);
 
         // 自我介绍
         JLabel introduceLabel = new JLabel("自我介绍:");
-        introduceLabel.setFont(new Font("宋体", Font.PLAIN, 14));
+        introduceLabel.setFont(Theme.NORMAL_FONT);
         introduceLabel.setBounds(labelX, startY + gap * 4, 70, fieldHeight);
         mainPanel.add(introduceLabel);
 
         introduceField = new JTextField();
         introduceField.setBounds(fieldX, startY + gap * 4, fieldWidth, fieldHeight);
+        Theme.styleTextField(introduceField);
         mainPanel.add(introduceField);
 
         // 角色选择
         JLabel roleLabel = new JLabel("角    色:");
-        roleLabel.setFont(new Font("宋体", Font.PLAIN, 14));
+        roleLabel.setFont(Theme.NORMAL_FONT);
         roleLabel.setBounds(labelX, startY + gap * 5, 70, fieldHeight);
         mainPanel.add(roleLabel);
 
         roleComboBox = new JComboBox<>(new String[] { "用户", "管理员" });
-        roleComboBox.setBounds(fieldX, startY + gap * 5, 80, fieldHeight);
+        roleComboBox.setBounds(fieldX, startY + gap * 5, 100, fieldHeight);
+        roleComboBox.setFont(Theme.NORMAL_FONT);
+        roleComboBox.setBackground(Color.WHITE);
         mainPanel.add(roleComboBox);
 
         // 按钮面板
         JPanel buttonPanel = new JPanel();
-        buttonPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 15, 0));
-        buttonPanel.setBackground(new Color(236, 233, 216));
-        buttonPanel.setBounds(80, startY + gap * 6 + 10, 280, 40);
+        buttonPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 20, 0));
+        buttonPanel.setBackground(Theme.BACKGROUND_COLOR);
+        buttonPanel.setBounds(50, startY + gap * 6 + 15, 350, 40);
 
-        confirmBtn = new JButton("确定");
-        confirmBtn.setPreferredSize(new Dimension(70, 28));
+        confirmBtn = new JButton("注册");
+        confirmBtn.setPreferredSize(new Dimension(80, 35));
+        Theme.styleButton(confirmBtn, "PRIMARY");
 
         clearBtn = new JButton("清空");
-        clearBtn.setPreferredSize(new Dimension(70, 28));
+        clearBtn.setPreferredSize(new Dimension(80, 35));
+        Theme.styleButton(clearBtn, "WARNING");
 
-        cancelBtn = new JButton("放弃");
-        cancelBtn.setPreferredSize(new Dimension(70, 28));
+        cancelBtn = new JButton("返回");
+        cancelBtn.setPreferredSize(new Dimension(80, 35));
+        Theme.styleButton(cancelBtn, "INFO");
 
         buttonPanel.add(confirmBtn);
         buttonPanel.add(clearBtn);
@@ -134,31 +145,16 @@ public class RegisterFrame extends JFrame {
         add(mainPanel);
 
         // 事件监听
-        confirmBtn.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                register();
-            }
-        });
+        confirmBtn.addActionListener(e -> register());
 
-        clearBtn.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                clearFields();
-            }
-        });
+        clearBtn.addActionListener(e -> clearFields());
 
-        cancelBtn.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                backToLogin();
-            }
-        });
+        cancelBtn.addActionListener(e -> backToLogin());
 
         // 关闭窗口时返回登录界面
-        addWindowListener(new java.awt.event.WindowAdapter() {
+        addWindowListener(new WindowAdapter() {
             @Override
-            public void windowClosing(java.awt.event.WindowEvent windowEvent) {
+            public void windowClosing(WindowEvent windowEvent) {
                 backToLogin();
             }
         });

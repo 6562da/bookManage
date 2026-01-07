@@ -2,6 +2,7 @@ package com.bookmanage.view;
 
 import com.bookmanage.dao.UserDao;
 import com.bookmanage.model.UserInfo;
+import com.bookmanage.util.Theme;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -33,7 +34,7 @@ public class UserListPanel extends JPanel {
 
     private void initUI() {
         setLayout(new BorderLayout(10, 10));
-        setBackground(Color.WHITE);
+        setBackground(Theme.WHITE_COLOR);
         setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
         // 顶部工具栏
@@ -41,21 +42,32 @@ public class UserListPanel extends JPanel {
         toolbarPanel.setOpaque(false);
 
         searchField = new JTextField(20);
-        searchField.setFont(new Font("微软雅黑", Font.PLAIN, 13));
-        searchField.setPreferredSize(new Dimension(200, 30));
-        toolbarPanel.add(new JLabel("搜索:"));
+        searchField.setPreferredSize(new Dimension(200, 35));
+        Theme.styleTextField(searchField);
+
+        JLabel searchLabel = new JLabel("搜索:");
+        searchLabel.setFont(Theme.NORMAL_FONT);
+        toolbarPanel.add(searchLabel);
         toolbarPanel.add(searchField);
 
-        searchBtn = createButton("🔍 搜索", new Color(70, 130, 180));
+        searchBtn = new JButton("🔍 搜索");
+        Theme.styleButton(searchBtn, "PRIMARY");
         toolbarPanel.add(searchBtn);
 
-        refreshBtn = createButton("🔄 刷新", new Color(100, 149, 237));
+        refreshBtn = new JButton("🔄 刷新");
+        Theme.styleButton(refreshBtn, "INFO");
         toolbarPanel.add(refreshBtn);
 
         toolbarPanel.add(Box.createHorizontalStrut(20));
-        addBtn = createButton("➕ 新增", new Color(46, 139, 87));
-        editBtn = createButton("✏️ 编辑", new Color(255, 165, 0));
-        deleteBtn = createButton("🗑️ 删除", new Color(220, 53, 69));
+        addBtn = new JButton("➕ 新增");
+        Theme.styleButton(addBtn, "SUCCESS");
+
+        editBtn = new JButton("✏️ 编辑");
+        Theme.styleButton(editBtn, "WARNING");
+
+        deleteBtn = new JButton("🗑️ 删除");
+        Theme.styleButton(deleteBtn, "DANGER");
+
         toolbarPanel.add(addBtn);
         toolbarPanel.add(editBtn);
         toolbarPanel.add(deleteBtn);
@@ -72,12 +84,7 @@ public class UserListPanel extends JPanel {
         };
 
         userTable = new JTable(tableModel);
-        userTable.setFont(new Font("微软雅黑", Font.PLAIN, 13));
-        userTable.setRowHeight(28);
-        userTable.getTableHeader().setFont(new Font("微软雅黑", Font.BOLD, 13));
-        userTable.getTableHeader().setBackground(new Color(240, 240, 240));
-        userTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        userTable.setGridColor(new Color(230, 230, 230));
+        Theme.styleTable(userTable);
 
         // 设置列宽
         userTable.getColumnModel().getColumn(0).setPreferredWidth(50);
@@ -113,17 +120,6 @@ public class UserListPanel extends JPanel {
                 }
             }
         });
-    }
-
-    private JButton createButton(String text, Color bgColor) {
-        JButton button = new JButton(text);
-        button.setFont(new Font("微软雅黑", Font.PLAIN, 12));
-        button.setBackground(bgColor);
-        button.setForeground(Color.WHITE);
-        button.setFocusPainted(false);
-        button.setBorder(BorderFactory.createEmptyBorder(8, 15, 8, 15));
-        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        return button;
     }
 
     private void loadData() {
