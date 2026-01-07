@@ -92,11 +92,15 @@ public class BookEditDialog extends JDialog {
         commentArea.setLineWrap(true);
         commentArea.setWrapStyleWord(true);
         commentArea.setFont(Theme.NORMAL_FONT);
-        commentArea.setBorder(BorderFactory.createLineBorder(new Color(200, 200, 200)));
+        commentArea.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(200, 200, 200)),
+                BorderFactory.createEmptyBorder(5, 10, 5, 10)));
         JScrollPane scrollPane = new JScrollPane(commentArea);
+        scrollPane.setPreferredSize(new Dimension(250, 80));
         gbc.gridx = 1;
         gbc.gridy = 6;
         gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1.0;
         formPanel.add(scrollPane, gbc);
 
         mainPanel.add(formPanel, BorderLayout.CENTER);
@@ -129,6 +133,7 @@ public class BookEditDialog extends JDialog {
         gbc.gridx = 0;
         gbc.gridy = row;
         gbc.fill = GridBagConstraints.NONE;
+        gbc.weightx = 0;
         JLabel label = new JLabel(labelText + ":");
         label.setFont(Theme.NORMAL_FONT);
         panel.add(label, gbc);
@@ -138,7 +143,9 @@ public class BookEditDialog extends JDialog {
         gbc.gridx = 1;
         gbc.gridy = row;
         gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1.0;
         Theme.styleTextField(field);
+        field.setPreferredSize(new Dimension(250, 35));
         panel.add(field, gbc);
     }
 
