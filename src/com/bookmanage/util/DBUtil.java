@@ -1,38 +1,28 @@
 package com.bookmanage.util;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
 /**
  * 数据库连接工具类
+ * 使用连接池管理数据库连接
  */
 public class DBUtil {
-    
-    private static final String DRIVER = "com.mysql.jdbc.Driver";
-    private static final String URL = "jdbc:mysql://localhost:3306/book_manage?useUnicode=true&characterEncoding=utf8";
-    private static final String USERNAME = "root";
-    private static final String PASSWORD = "123456";
-    
-    static {
-        try {
-            Class.forName(DRIVER);
-        } catch (ClassNotFoundException e) {
-            e.printStackTrace();
-        }
-    }
-    
+
+    // 连接池实例
+    private static final ConnectionPool connectionPool = ConnectionPool.getInstance();
+
     /**
-     * 获取数据库连接
+     * 获取数据库连接（从连接池获取）
      */
     public static Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(URL, USERNAME, PASSWORD);
+        return connectionPool.getConnection();
     }
-    
+
     /**
-     * 关闭数据库资源
+     * 关闭数据库资源（归还连接到连接池）
      */
     public static void close(Connection conn, PreparedStatement pstmt, ResultSet rs) {
         try {
@@ -42,18 +32,33 @@ public class DBUtil {
             if (pstmt != null) {
                 pstmt.close();
             }
+            // 归还连接到连接池，而不是关闭
             if (conn != null) {
-                conn.close();
+                connectionPool.releaseConnection(conn);
             }
         } catch (SQLException e) {
             e.printStackTrace();
         }
     }
-    
+
     /**
      * 关闭数据库资源（无ResultSet）
      */
     public static void close(Connection conn, PreparedStatement pstmt) {
         close(conn, pstmt, null);
+    }
+
+    /**
+     * 获取连接池状态
+     */
+    public static String getPoolStatus() {
+        return connectionPool.getStatus();
+    }
+
+    /**
+     * 关闭连接池
+     */
+    public static void shutdown() {
+        connectionPool.shutdown();
     }
 }

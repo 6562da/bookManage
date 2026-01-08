@@ -4,9 +4,6 @@ import com.bookmanage.view.LoginFrame;
 
 import javax.swing.*;
 
-/**
- * 图书借阅管理系统 - 入口
- */
 public class Main {
 
     public static void main(String[] args) {

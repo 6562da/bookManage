@@ -2,6 +2,7 @@ package com.bookmanage.dao;
 
 import com.bookmanage.model.Book;
 import com.bookmanage.util.DBUtil;
+import com.bookmanage.util.ReadWriteLockManager;
 
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -13,13 +14,26 @@ import java.util.List;
 
 /**
  * 图书数据访问层
+ * 使用读写锁保证线程安全
  */
 public class BookDao {
 
+    // 读写锁管理器
+    private final ReadWriteLockManager lockManager = ReadWriteLockManager.getInstance();
+
     /**
-     * 查询所有图书
+     * 查询所有图书（读锁）
      */
     public List<Book> findAll() {
+        lockManager.lockBookRead();
+        try {
+            return doFindAll();
+        } finally {
+            lockManager.unlockBookRead();
+        }
+    }
+
+    private List<Book> doFindAll() {
         List<Book> books = new ArrayList<>();
         Connection conn = null;
         PreparedStatement pstmt = null;
@@ -44,9 +58,18 @@ public class BookDao {
     }
 
     /**
-     * 按关键字搜索图书（书名或作者）
+     * 按关键字搜索图书（读锁）
      */
     public List<Book> search(String keyword) {
+        lockManager.lockBookRead();
+        try {
+            return doSearch(keyword);
+        } finally {
+            lockManager.unlockBookRead();
+        }
+    }
+
+    private List<Book> doSearch(String keyword) {
         List<Book> books = new ArrayList<>();
         Connection conn = null;
         PreparedStatement pstmt = null;
@@ -74,9 +97,18 @@ public class BookDao {
     }
 
     /**
-     * 新增图书
+     * 新增图书（写锁）
      */
     public boolean add(Book book) {
+        lockManager.lockBookWrite();
+        try {
+            return doAdd(book);
+        } finally {
+            lockManager.unlockBookWrite();
+        }
+    }
+
+    private boolean doAdd(Book book) {
         Connection conn = null;
         PreparedStatement pstmt = null;
 
@@ -102,9 +134,18 @@ public class BookDao {
     }
 
     /**
-     * 更新图书
+     * 更新图书（写锁）
      */
     public boolean update(Book book) {
+        lockManager.lockBookWrite();
+        try {
+            return doUpdate(book);
+        } finally {
+            lockManager.unlockBookWrite();
+        }
+    }
+
+    private boolean doUpdate(Book book) {
         Connection conn = null;
         PreparedStatement pstmt = null;
 
@@ -131,9 +172,18 @@ public class BookDao {
     }
 
     /**
-     * 删除图书
+     * 删除图书（写锁）
      */
     public boolean delete(int id) {
+        lockManager.lockBookWrite();
+        try {
+            return doDelete(id);
+        } finally {
+            lockManager.unlockBookWrite();
+        }
+    }
+
+    private boolean doDelete(int id) {
         Connection conn = null;
         PreparedStatement pstmt = null;
 
@@ -153,9 +203,18 @@ public class BookDao {
     }
 
     /**
-     * 根据ID查询图书
+     * 根据ID查询图书（读锁）
      */
     public Book findById(int id) {
+        lockManager.lockBookRead();
+        try {
+            return doFindById(id);
+        } finally {
+            lockManager.unlockBookRead();
+        }
+    }
+
+    private Book doFindById(int id) {
         Connection conn = null;
         PreparedStatement pstmt = null;
         ResultSet rs = null;

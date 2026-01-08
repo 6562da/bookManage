@@ -3,6 +3,7 @@ package com.bookmanage.dao;
 import com.bookmanage.model.UserInfo;
 import com.bookmanage.util.DBUtil;
 import com.bookmanage.util.MD5Util;
+import com.bookmanage.util.ReadWriteLockManager;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -13,18 +14,26 @@ import java.util.List;
 
 /**
  * 用户数据访问层
+ * 使用读写锁保证线程安全
  */
 public class UserDao {
 
+    // 读写锁管理器
+    private final ReadWriteLockManager lockManager = ReadWriteLockManager.getInstance();
+
     /**
-     * 用户登录验证
-     * 
-     * @param username 用户名
-     * @param password 密码（明文）
-     * @param role     角色
-     * @return 登录成功返回用户对象，失败返回null
+     * 用户登录验证（读锁）
      */
     public UserInfo login(String username, String password, String role) {
+        lockManager.lockUserRead();
+        try {
+            return doLogin(username, password, role);
+        } finally {
+            lockManager.unlockUserRead();
+        }
+    }
+
+    private UserInfo doLogin(String username, String password, String role) {
         Connection conn = null;
         PreparedStatement pstmt = null;
         ResultSet rs = null;
@@ -40,13 +49,7 @@ public class UserDao {
 
             rs = pstmt.executeQuery();
             if (rs.next()) {
-                user = new UserInfo();
-                user.setId(rs.getInt("id"));
-                user.setUsername(rs.getString("username"));
-                user.setPwd(rs.getString("pwd"));
-                user.setRole(rs.getString("role"));
-                user.setNickname(rs.getString("nickname"));
-                user.setIntroduce(rs.getString("introduce"));
+                user = mapResultSetToUser(rs);
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -58,12 +61,18 @@ public class UserDao {
     }
 
     /**
-     * 用户注册
-     * 
-     * @param userInfo 用户信息（密码应为明文，方法内部会加密）
-     * @return 注册成功返回true，失败返回false
+     * 用户注册（写锁）
      */
     public boolean register(UserInfo userInfo) {
+        lockManager.lockUserWrite();
+        try {
+            return doRegister(userInfo);
+        } finally {
+            lockManager.unlockUserWrite();
+        }
+    }
+
+    private boolean doRegister(UserInfo userInfo) {
         Connection conn = null;
         PreparedStatement pstmt = null;
 
@@ -88,12 +97,18 @@ public class UserDao {
     }
 
     /**
-     * 检查用户名是否已存在
-     * 
-     * @param username 用户名
-     * @return 存在返回true，不存在返回false
+     * 检查用户名是否已存在（读锁）
      */
     public boolean isUsernameExists(String username) {
+        lockManager.lockUserRead();
+        try {
+            return doIsUsernameExists(username);
+        } finally {
+            lockManager.unlockUserRead();
+        }
+    }
+
+    private boolean doIsUsernameExists(String username) {
         Connection conn = null;
         PreparedStatement pstmt = null;
         ResultSet rs = null;
@@ -118,9 +133,18 @@ public class UserDao {
     }
 
     /**
-     * 查询所有用户
+     * 查询所有用户（读锁）
      */
     public List<UserInfo> findAll() {
+        lockManager.lockUserRead();
+        try {
+            return doFindAll();
+        } finally {
+            lockManager.unlockUserRead();
+        }
+    }
+
+    private List<UserInfo> doFindAll() {
         List<UserInfo> users = new ArrayList<>();
         Connection conn = null;
         PreparedStatement pstmt = null;
@@ -145,9 +169,18 @@ public class UserDao {
     }
 
     /**
-     * 按关键字搜索用户（用户名或昵称）
+     * 按关键字搜索用户（读锁）
      */
     public List<UserInfo> search(String keyword) {
+        lockManager.lockUserRead();
+        try {
+            return doSearch(keyword);
+        } finally {
+            lockManager.unlockUserRead();
+        }
+    }
+
+    private List<UserInfo> doSearch(String keyword) {
         List<UserInfo> users = new ArrayList<>();
         Connection conn = null;
         PreparedStatement pstmt = null;
@@ -175,9 +208,18 @@ public class UserDao {
     }
 
     /**
-     * 更新用户信息（不更新密码）
+     * 更新用户信息（写锁）
      */
     public boolean update(UserInfo user) {
+        lockManager.lockUserWrite();
+        try {
+            return doUpdate(user);
+        } finally {
+            lockManager.unlockUserWrite();
+        }
+    }
+
+    private boolean doUpdate(UserInfo user) {
         Connection conn = null;
         PreparedStatement pstmt = null;
 
@@ -200,9 +242,18 @@ public class UserDao {
     }
 
     /**
-     * 更新用户信息（包含密码）
+     * 更新用户信息（包含密码）（写锁）
      */
     public boolean updateWithPassword(UserInfo user, String newPassword) {
+        lockManager.lockUserWrite();
+        try {
+            return doUpdateWithPassword(user, newPassword);
+        } finally {
+            lockManager.unlockUserWrite();
+        }
+    }
+
+    private boolean doUpdateWithPassword(UserInfo user, String newPassword) {
         Connection conn = null;
         PreparedStatement pstmt = null;
 
@@ -226,9 +277,18 @@ public class UserDao {
     }
 
     /**
-     * 删除用户
+     * 删除用户（写锁）
      */
     public boolean delete(int id) {
+        lockManager.lockUserWrite();
+        try {
+            return doDelete(id);
+        } finally {
+            lockManager.unlockUserWrite();
+        }
+    }
+
+    private boolean doDelete(int id) {
         Connection conn = null;
         PreparedStatement pstmt = null;
 
@@ -248,9 +308,18 @@ public class UserDao {
     }
 
     /**
-     * 根据ID查询用户
+     * 根据ID查询用户（读锁）
      */
     public UserInfo findById(int id) {
+        lockManager.lockUserRead();
+        try {
+            return doFindById(id);
+        } finally {
+            lockManager.unlockUserRead();
+        }
+    }
+
+    private UserInfo doFindById(int id) {
         Connection conn = null;
         PreparedStatement pstmt = null;
         ResultSet rs = null;
