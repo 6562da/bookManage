@@ -6,8 +6,8 @@
 本系统是一个采用 C/S 架构（Client/Server）的图书借阅管理系统，旨在通过数字化手段管理图书馆的图书信息、用户信息及借阅流程。前端使用 Java Swing 开发，后端逻辑集成在客户端或通过本地服务处理，后端使用Java开发，数据库采用 MySQL 
 1.实现图书信息的全面数字化管理，包括图书的录入、修改、删除、查询等操作。完成
 2.提供便捷的在线借阅、续借、归还等功能，提升读者借阅体验。完成
-3.线程池实现高并发。完成，数据库操作并发执行,优化数据库操作
-4.强化数据安全，确保图书信息和借阅记录的安全性和完整性。完成，通过锁
+3.线程池实现高并发异步。数据库操作并发执行,优化数据库操作
+4.强化数据安全，确保图书信息和借阅记录的安全性和完整性。完成，通过锁。是否实现锁?
 5.数据库连接池管理。不做了
 6.优化前端。完成
 
@@ -231,3 +231,34 @@ d:\Program Files\bookManage\
 - 模拟 500 并发用户同时访问
 - 每用户执行 5 次随机操作
 - 验证无数据竞争和线程安全问题
+
+### 5.5 异步UI模式 (Async UI Pattern)
+
+为避免数据库操作阻塞 Swing 事件调度线程 (EDT)，所有 UI 组件的数据库操作均在线程池中异步执行：
+
+**实现模式**：
+```java
+// 1. 禁用按钮防止重复点击
+button.setEnabled(false);
+
+// 2. 在线程池中执行耗时操作
+ThreadPoolManager.getInstance().execute(() -> {
+    List<Data> result = dao.findAll();  // 数据库操作
+    
+    // 3. 回到EDT更新UI
+    SwingUtilities.invokeLater(() -> {
+        updateTable(result);
+        button.setEnabled(true);  // 恢复按钮
+    });
+});
+```
+
+**已应用的组件**：
+| 组件 | 异步操作 |
+|------|----------|
+| `LoginFrame` | 登录验证 |
+| `RegisterFrame` | 用户注册 |
+| `BookListPanel` | 加载、搜索、删除、编辑 |
+| `UserListPanel` | 加载、搜索、删除、编辑 |
+| `BookEditDialog` | 保存图书 |
+| `UserEditDialog` | 保存用户 |

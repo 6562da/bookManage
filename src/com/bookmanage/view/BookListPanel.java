@@ -9,6 +9,7 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.List;
+import com.bookmanage.util.ThreadPoolManager;
 
 /**
  * 图书列表面板
@@ -132,20 +133,30 @@ public class BookListPanel extends JPanel {
     }
 
     private void loadData() {
-        tableModel.setRowCount(0);
-        List<Book> books = bookDao.findAll();
-        for (Book book : books) {
-            tableModel.addRow(new Object[] {
-                    book.getId(),
-                    book.getBookname(),
-                    book.getAuthor(),
-                    book.getPrice(),
-                    book.getIsbn(),
-                    book.getCompany(),
-                    book.getNum(),
-                    book.getComment()
+        refreshBtn.setEnabled(false);
+        searchBtn.setEnabled(false);
+
+        ThreadPoolManager.getInstance().execute(() -> {
+            List<Book> books = bookDao.findAll();
+
+            SwingUtilities.invokeLater(() -> {
+                tableModel.setRowCount(0);
+                for (Book book : books) {
+                    tableModel.addRow(new Object[] {
+                            book.getId(),
+                            book.getBookname(),
+                            book.getAuthor(),
+                            book.getPrice(),
+                            book.getIsbn(),
+                            book.getCompany(),
+                            book.getNum(),
+                            book.getComment()
+                    });
+                }
+                refreshBtn.setEnabled(true);
+                searchBtn.setEnabled(true);
             });
-        }
+        });
     }
 
     private void search() {
@@ -155,20 +166,30 @@ public class BookListPanel extends JPanel {
             return;
         }
 
-        tableModel.setRowCount(0);
-        List<Book> books = bookDao.search(keyword);
-        for (Book book : books) {
-            tableModel.addRow(new Object[] {
-                    book.getId(),
-                    book.getBookname(),
-                    book.getAuthor(),
-                    book.getPrice(),
-                    book.getIsbn(),
-                    book.getCompany(),
-                    book.getNum(),
-                    book.getComment()
+        searchBtn.setEnabled(false);
+        refreshBtn.setEnabled(false);
+
+        ThreadPoolManager.getInstance().execute(() -> {
+            List<Book> books = bookDao.search(keyword);
+
+            SwingUtilities.invokeLater(() -> {
+                tableModel.setRowCount(0);
+                for (Book book : books) {
+                    tableModel.addRow(new Object[] {
+                            book.getId(),
+                            book.getBookname(),
+                            book.getAuthor(),
+                            book.getPrice(),
+                            book.getIsbn(),
+                            book.getCompany(),
+                            book.getNum(),
+                            book.getComment()
+                    });
+                }
+                searchBtn.setEnabled(true);
+                refreshBtn.setEnabled(true);
             });
-        }
+        });
     }
 
     private void showAddDialog() {
@@ -188,15 +209,31 @@ public class BookListPanel extends JPanel {
         }
 
         int bookId = (int) tableModel.getValueAt(selectedRow, 0);
-        Book book = bookDao.findById(bookId);
-        if (book != null) {
-            BookEditDialog dialog = new BookEditDialog(
-                    (Frame) SwingUtilities.getWindowAncestor(this), book);
-            dialog.setVisible(true);
-            if (dialog.isSaved()) {
-                loadData();
-            }
+
+        if (isAdminMode) {
+            editBtn.setEnabled(false);
         }
+
+        ThreadPoolManager.getInstance().execute(() -> {
+            Book book = bookDao.findById(bookId);
+
+            SwingUtilities.invokeLater(() -> {
+                if (isAdminMode) {
+                    editBtn.setEnabled(true);
+                }
+
+                if (book != null) {
+                    BookEditDialog dialog = new BookEditDialog(
+                            (Frame) SwingUtilities.getWindowAncestor(this), book);
+                    dialog.setVisible(true);
+                    if (dialog.isSaved()) {
+                        loadData();
+                    }
+                } else {
+                    JOptionPane.showMessageDialog(this, "未找到该图书", "错误", JOptionPane.ERROR_MESSAGE);
+                }
+            });
+        });
     }
 
     private void deleteBook() {
@@ -214,12 +251,21 @@ public class BookListPanel extends JPanel {
                 JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
 
         if (option == JOptionPane.YES_OPTION) {
-            if (bookDao.delete(bookId)) {
-                JOptionPane.showMessageDialog(this, "删除成功", "成功", JOptionPane.INFORMATION_MESSAGE);
-                loadData();
-            } else {
-                JOptionPane.showMessageDialog(this, "删除失败", "错误", JOptionPane.ERROR_MESSAGE);
-            }
+            deleteBtn.setEnabled(false);
+
+            ThreadPoolManager.getInstance().execute(() -> {
+                boolean success = bookDao.delete(bookId);
+
+                SwingUtilities.invokeLater(() -> {
+                    deleteBtn.setEnabled(true);
+                    if (success) {
+                        JOptionPane.showMessageDialog(this, "删除成功", "成功", JOptionPane.INFORMATION_MESSAGE);
+                        loadData();
+                    } else {
+                        JOptionPane.showMessageDialog(this, "删除失败", "错误", JOptionPane.ERROR_MESSAGE);
+                    }
+                });
+            });
         }
     }
 }

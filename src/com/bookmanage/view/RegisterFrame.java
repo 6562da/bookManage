@@ -8,6 +8,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import com.bookmanage.util.ThreadPoolManager;
 
 /**
  * 注册界面
@@ -192,22 +193,40 @@ public class RegisterFrame extends JFrame {
             return;
         }
 
-        // 检查用户名是否存在
-        if (userDao.isUsernameExists(username)) {
-            JOptionPane.showMessageDialog(this, "用户名已存在", "提示", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
+        // 禁用按钮防止重复点击
+        confirmBtn.setEnabled(false);
+        confirmBtn.setText("注册中...");
 
-        // 注册
-        UserInfo userInfo = new UserInfo(username, password, role, nickname, introduce);
-        boolean success = userDao.register(userInfo);
+        // 异步执行注册
+        ThreadPoolManager.getInstance().execute(() -> {
+            // 检查用户名是否存在
+            boolean exists = userDao.isUsernameExists(username);
 
-        if (success) {
-            JOptionPane.showMessageDialog(this, "注册成功！", "成功", JOptionPane.INFORMATION_MESSAGE);
-            backToLogin();
-        } else {
-            JOptionPane.showMessageDialog(this, "注册失败，请稍后重试", "错误", JOptionPane.ERROR_MESSAGE);
-        }
+            if (exists) {
+                SwingUtilities.invokeLater(() -> {
+                    confirmBtn.setEnabled(true);
+                    confirmBtn.setText("注册");
+                    JOptionPane.showMessageDialog(RegisterFrame.this, "用户名已存在", "提示", JOptionPane.WARNING_MESSAGE);
+                });
+                return;
+            }
+
+            // 注册
+            UserInfo userInfo = new UserInfo(username, password, role, nickname, introduce);
+            boolean success = userDao.register(userInfo);
+
+            SwingUtilities.invokeLater(() -> {
+                confirmBtn.setEnabled(true);
+                confirmBtn.setText("注册");
+
+                if (success) {
+                    JOptionPane.showMessageDialog(RegisterFrame.this, "注册成功！", "成功", JOptionPane.INFORMATION_MESSAGE);
+                    backToLogin();
+                } else {
+                    JOptionPane.showMessageDialog(RegisterFrame.this, "注册失败，请稍后重试", "错误", JOptionPane.ERROR_MESSAGE);
+                }
+            });
+        });
     }
 
     /**

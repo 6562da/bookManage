@@ -9,6 +9,7 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.List;
+import com.bookmanage.util.ThreadPoolManager;
 
 /**
  * 用户列表面板（管理员使用）
@@ -123,17 +124,27 @@ public class UserListPanel extends JPanel {
     }
 
     private void loadData() {
-        tableModel.setRowCount(0);
-        List<UserInfo> users = userDao.findAll();
-        for (UserInfo user : users) {
-            tableModel.addRow(new Object[] {
-                    user.getId(),
-                    user.getUsername(),
-                    user.getNickname(),
-                    user.getRole(),
-                    user.getIntroduce()
+        refreshBtn.setEnabled(false);
+        searchBtn.setEnabled(false);
+
+        ThreadPoolManager.getInstance().execute(() -> {
+            List<UserInfo> users = userDao.findAll();
+
+            SwingUtilities.invokeLater(() -> {
+                tableModel.setRowCount(0);
+                for (UserInfo user : users) {
+                    tableModel.addRow(new Object[] {
+                            user.getId(),
+                            user.getUsername(),
+                            user.getNickname(),
+                            user.getRole(),
+                            user.getIntroduce()
+                    });
+                }
+                refreshBtn.setEnabled(true);
+                searchBtn.setEnabled(true);
             });
-        }
+        });
     }
 
     private void search() {
@@ -143,17 +154,27 @@ public class UserListPanel extends JPanel {
             return;
         }
 
-        tableModel.setRowCount(0);
-        List<UserInfo> users = userDao.search(keyword);
-        for (UserInfo user : users) {
-            tableModel.addRow(new Object[] {
-                    user.getId(),
-                    user.getUsername(),
-                    user.getNickname(),
-                    user.getRole(),
-                    user.getIntroduce()
+        searchBtn.setEnabled(false);
+        refreshBtn.setEnabled(false);
+
+        ThreadPoolManager.getInstance().execute(() -> {
+            List<UserInfo> users = userDao.search(keyword);
+
+            SwingUtilities.invokeLater(() -> {
+                tableModel.setRowCount(0);
+                for (UserInfo user : users) {
+                    tableModel.addRow(new Object[] {
+                            user.getId(),
+                            user.getUsername(),
+                            user.getNickname(),
+                            user.getRole(),
+                            user.getIntroduce()
+                    });
+                }
+                searchBtn.setEnabled(true);
+                refreshBtn.setEnabled(true);
             });
-        }
+        });
     }
 
     private void showAddDialog() {
@@ -173,15 +194,26 @@ public class UserListPanel extends JPanel {
         }
 
         int userId = (int) tableModel.getValueAt(selectedRow, 0);
-        UserInfo user = userDao.findById(userId);
-        if (user != null) {
-            UserEditDialog dialog = new UserEditDialog(
-                    (Frame) SwingUtilities.getWindowAncestor(this), user);
-            dialog.setVisible(true);
-            if (dialog.isSaved()) {
-                loadData();
-            }
-        }
+        editBtn.setEnabled(false);
+
+        ThreadPoolManager.getInstance().execute(() -> {
+            UserInfo user = userDao.findById(userId);
+
+            SwingUtilities.invokeLater(() -> {
+                editBtn.setEnabled(true);
+
+                if (user != null) {
+                    UserEditDialog dialog = new UserEditDialog(
+                            (Frame) SwingUtilities.getWindowAncestor(this), user);
+                    dialog.setVisible(true);
+                    if (dialog.isSaved()) {
+                        loadData();
+                    }
+                } else {
+                    JOptionPane.showMessageDialog(this, "未找到该用户", "错误", JOptionPane.ERROR_MESSAGE);
+                }
+            });
+        });
     }
 
     private void deleteUser() {
@@ -199,12 +231,21 @@ public class UserListPanel extends JPanel {
                 JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
 
         if (option == JOptionPane.YES_OPTION) {
-            if (userDao.delete(userId)) {
-                JOptionPane.showMessageDialog(this, "删除成功", "成功", JOptionPane.INFORMATION_MESSAGE);
-                loadData();
-            } else {
-                JOptionPane.showMessageDialog(this, "删除失败", "错误", JOptionPane.ERROR_MESSAGE);
-            }
+            deleteBtn.setEnabled(false);
+
+            ThreadPoolManager.getInstance().execute(() -> {
+                boolean success = userDao.delete(userId);
+
+                SwingUtilities.invokeLater(() -> {
+                    deleteBtn.setEnabled(true);
+                    if (success) {
+                        JOptionPane.showMessageDialog(this, "删除成功", "成功", JOptionPane.INFORMATION_MESSAGE);
+                        loadData();
+                    } else {
+                        JOptionPane.showMessageDialog(this, "删除失败", "错误", JOptionPane.ERROR_MESSAGE);
+                    }
+                });
+            });
         }
     }
 }

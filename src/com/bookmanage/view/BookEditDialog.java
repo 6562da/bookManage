@@ -7,6 +7,7 @@ import com.bookmanage.util.Theme;
 import javax.swing.*;
 import java.awt.*;
 import java.math.BigDecimal;
+import com.bookmanage.util.ThreadPoolManager;
 
 /**
  * 图书编辑对话框（新增/修改）
@@ -205,22 +206,36 @@ public class BookEditDialog extends JDialog {
         saveBook.setNum(num);
         saveBook.setComment(comment);
 
-        boolean success;
-        if (book == null) {
-            success = bookDao.add(saveBook);
-        } else {
-            success = bookDao.update(saveBook);
-        }
+        final boolean isNewBook = (book == null);
 
-        if (success) {
-            saved = true;
-            JOptionPane.showMessageDialog(this,
-                    book == null ? "图书录入成功" : "图书修改成功",
-                    "成功", JOptionPane.INFORMATION_MESSAGE);
-            dispose();
-        } else {
-            JOptionPane.showMessageDialog(this, "保存失败，请稍后重试", "错误", JOptionPane.ERROR_MESSAGE);
-        }
+        // 禁用按钮防止重复点击
+        saveBtn.setEnabled(false);
+        saveBtn.setText("保存中...");
+
+        // 异步执行保存
+        ThreadPoolManager.getInstance().execute(() -> {
+            boolean success;
+            if (isNewBook) {
+                success = bookDao.add(saveBook);
+            } else {
+                success = bookDao.update(saveBook);
+            }
+
+            SwingUtilities.invokeLater(() -> {
+                saveBtn.setEnabled(true);
+                saveBtn.setText("💾 保存");
+
+                if (success) {
+                    saved = true;
+                    JOptionPane.showMessageDialog(BookEditDialog.this,
+                            isNewBook ? "图书录入成功" : "图书修改成功",
+                            "成功", JOptionPane.INFORMATION_MESSAGE);
+                    dispose();
+                } else {
+                    JOptionPane.showMessageDialog(BookEditDialog.this, "保存失败，请稍后重试", "错误", JOptionPane.ERROR_MESSAGE);
+                }
+            });
+        });
     }
 
     public boolean isSaved() {

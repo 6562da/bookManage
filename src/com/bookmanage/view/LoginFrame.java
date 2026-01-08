@@ -10,6 +10,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import com.bookmanage.util.ThreadPoolManager;
 
 /**
  * 登录界面
@@ -139,26 +140,40 @@ public class LoginFrame extends JFrame {
             return;
         }
 
-        // 尝试以用户或管理员身份登录
-        UserInfo user = userDao.login(username, password, "用户");
-        if (user == null) {
-            user = userDao.login(username, password, "管理员");
-        }
+        // 禁用按钮防止重复点击
+        confirmBtn.setEnabled(false);
+        confirmBtn.setText("登录中...");
 
-        if (user != null) {
-            // 根据角色跳转到对应的主界面
-            this.dispose(); // 关闭登录窗口
-
-            if ("管理员".equals(user.getRole())) {
-                AdminMainFrame adminFrame = new AdminMainFrame(user);
-                adminFrame.setVisible(true);
-            } else {
-                UserMainFrame userFrame = new UserMainFrame(user);
-                userFrame.setVisible(true);
+        // 异步执行登录验证
+        ThreadPoolManager.getInstance().execute(() -> {
+            // 尝试以用户或管理员身份登录
+            UserInfo user = userDao.login(username, password, "用户");
+            if (user == null) {
+                user = userDao.login(username, password, "管理员");
             }
-        } else {
-            JOptionPane.showMessageDialog(this, "用户名或密码错误", "错误", JOptionPane.ERROR_MESSAGE);
-        }
+
+            final UserInfo loggedUser = user;
+
+            SwingUtilities.invokeLater(() -> {
+                confirmBtn.setEnabled(true);
+                confirmBtn.setText("登录");
+
+                if (loggedUser != null) {
+                    // 根据角色跳转到对应的主界面
+                    this.dispose(); // 关闭登录窗口
+
+                    if ("管理员".equals(loggedUser.getRole())) {
+                        AdminMainFrame adminFrame = new AdminMainFrame(loggedUser);
+                        adminFrame.setVisible(true);
+                    } else {
+                        UserMainFrame userFrame = new UserMainFrame(loggedUser);
+                        userFrame.setVisible(true);
+                    }
+                } else {
+                    JOptionPane.showMessageDialog(LoginFrame.this, "用户名或密码错误", "错误", JOptionPane.ERROR_MESSAGE);
+                }
+            });
+        });
     }
 
     /**

@@ -6,6 +6,7 @@ import com.bookmanage.util.Theme;
 
 import javax.swing.*;
 import java.awt.*;
+import com.bookmanage.util.ThreadPoolManager;
 
 /**
  * 用户编辑对话框（新增/修改）
@@ -187,7 +188,9 @@ public class UserEditDialog extends JDialog {
             return;
         }
 
-        boolean success;
+        // 禁用按钮防止重复点击
+        saveBtn.setEnabled(false);
+        saveBtn.setText("保存中...");
 
         if (isEditMode) {
             // 编辑模式
@@ -195,31 +198,62 @@ public class UserEditDialog extends JDialog {
             user.setRole(role);
             user.setIntroduce(introduce);
 
-            if (!password.isEmpty()) {
-                success = userDao.updateWithPassword(user, password);
-            } else {
-                success = userDao.update(user);
-            }
+            final String newPassword = password;
+
+            ThreadPoolManager.getInstance().execute(() -> {
+                boolean success;
+                if (!newPassword.isEmpty()) {
+                    success = userDao.updateWithPassword(user, newPassword);
+                } else {
+                    success = userDao.update(user);
+                }
+
+                SwingUtilities.invokeLater(() -> {
+                    saveBtn.setEnabled(true);
+                    saveBtn.setText("💾 保存");
+
+                    if (success) {
+                        saved = true;
+                        JOptionPane.showMessageDialog(UserEditDialog.this, "用户信息修改成功", "成功",
+                                JOptionPane.INFORMATION_MESSAGE);
+                        dispose();
+                    } else {
+                        JOptionPane.showMessageDialog(UserEditDialog.this, "保存失败，请稍后重试", "错误",
+                                JOptionPane.ERROR_MESSAGE);
+                    }
+                });
+            });
         } else {
             // 新增模式
-            // 检查用户名是否存在
-            if (userDao.isUsernameExists(username)) {
-                JOptionPane.showMessageDialog(this, "用户名已存在", "提示", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
+            ThreadPoolManager.getInstance().execute(() -> {
+                // 检查用户名是否存在
+                if (userDao.isUsernameExists(username)) {
+                    SwingUtilities.invokeLater(() -> {
+                        saveBtn.setEnabled(true);
+                        saveBtn.setText("💾 保存");
+                        JOptionPane.showMessageDialog(UserEditDialog.this, "用户名已存在", "提示", JOptionPane.WARNING_MESSAGE);
+                    });
+                    return;
+                }
 
-            UserInfo newUser = new UserInfo(username, password, role, nickname, introduce);
-            success = userDao.register(newUser);
-        }
+                UserInfo newUser = new UserInfo(username, password, role, nickname, introduce);
+                boolean success = userDao.register(newUser);
 
-        if (success) {
-            saved = true;
-            JOptionPane.showMessageDialog(this,
-                    isEditMode ? "用户信息修改成功" : "用户添加成功",
-                    "成功", JOptionPane.INFORMATION_MESSAGE);
-            dispose();
-        } else {
-            JOptionPane.showMessageDialog(this, "保存失败，请稍后重试", "错误", JOptionPane.ERROR_MESSAGE);
+                SwingUtilities.invokeLater(() -> {
+                    saveBtn.setEnabled(true);
+                    saveBtn.setText("💾 保存");
+
+                    if (success) {
+                        saved = true;
+                        JOptionPane.showMessageDialog(UserEditDialog.this, "用户添加成功", "成功",
+                                JOptionPane.INFORMATION_MESSAGE);
+                        dispose();
+                    } else {
+                        JOptionPane.showMessageDialog(UserEditDialog.this, "保存失败，请稍后重试", "错误",
+                                JOptionPane.ERROR_MESSAGE);
+                    }
+                });
+            });
         }
     }
 
