@@ -10,7 +10,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * 数据库连接池
- * 高效管理数据库连接，避免频繁创建/销毁连接的开销
  */
 public class ConnectionPool {
 
